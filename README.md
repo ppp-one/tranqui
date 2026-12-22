@@ -41,6 +41,8 @@ A file name changes when its content changes. The app reads the `manifest.json` 
 2. In the repository: Settings > Pages > Build and deployment > Source: **GitHub Actions**.
 3. Push. The workflow `.github/workflows/pages.yml` builds the data and publishes the site. It runs again every Monday, so the data is never more than a week old.
 
+If deployment reports `Get Pages site failed`, enable Pages and select **GitHub Actions** as the source in the repository settings, then rerun the workflow.
+
 A build takes a few minutes. Most of the time is the download of the OpenStreetMap extracts (Catalonia 270 MB, Denmark 500 MB) and the maps.
 
 ## Build and test on your computer
