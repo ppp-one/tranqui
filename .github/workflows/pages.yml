@@ -1,0 +1,50 @@
+# Builds the offline data and publishes Tranqui on GitHub Pages.
+# Runs on every push to main, every Monday, and by hand (Actions > Build data and publish > Run workflow).
+# One-time setup: Settings > Pages > Build and deployment > Source: GitHub Actions.
+name: Build data and publish
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 3 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Test the route engine
+        run: node test/router.test.js && node test/nav.test.js && node test/search.test.js && node test/cities.test.js
+      - name: Build data (Geofabrik OpenStreetMap extracts, city NO2 maps, Protomaps)
+        run: node build/build.mjs
+      - name: Test the data of each city
+        run: node test/cities.test.js data
+      - name: Collect site files
+        run: |
+          mkdir _site
+          cp -r index.html version.js app.css app.js cities.js nav.js router.js data.js search.js worker.js sw.js manifest.webmanifest vendor fonts icons data _site/
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5

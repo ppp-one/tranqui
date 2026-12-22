@@ -1,0 +1,20 @@
+# Built files: the GitHub workflow makes them again
+data/
+_site/
+build/.cache/
+
+# macOS and editors
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Local tools, logs and secrets
+node_modules/
+__pycache__/
+.venv/
+*.log
+*.osm.pbf
+.env
+.env.*
+.claude/settings.local.json

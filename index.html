@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tranqui</title>
+<meta name="description" content="Calm bike routes for Barcelona and Copenhagen. Works offline, with cycle lanes, traffic lights and NO₂ maps.">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1a212a" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tranqui">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="map"></div>
+
+<div id="top" class="float">
+  <form id="search" class="x" autocomplete="off">
+    <label class="field"><i class="pin a"></i><input id="from" type="text" placeholder="My location" aria-label="Start" enterkeyhint="search" autocapitalize="off" spellcheck="false"><button class="clr" type="button" data-clear="from" aria-label="Clear start" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></label>
+    <label class="field"><i class="pin b"></i><input id="to" type="text" placeholder="Where to?" aria-label="Destination" enterkeyhint="search" autocapitalize="off" spellcheck="false"><button class="clr" type="button" data-clear="to" aria-label="Clear destination" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></label>
+    <button id="swap" type="button" aria-label="Swap start and destination"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v14m0 0-4-4m4 4 4-4M16 20V6m0 0-4 4m4-4 4 4"/></svg></button>
+    <ul id="hits" hidden></ul>
+  </form>
+  <div id="banner" class="x" hidden>
+    <svg id="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V4m0 0-6 6m6-6 6 6"/></svg>
+    <div><b id="next-d"></b><span id="next-t"></span></div>
+  </div>
+</div>
+
+<div id="tools" class="float">
+  <button id="lanes" class="x" type="button" aria-pressed="true">Lanes</button>
+  <button id="air" class="x" type="button" aria-pressed="true">Air</button>
+  <button id="locate" class="x" type="button" aria-label="Show my location"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></svg></button>
+</div>
+
+<div id="bottom" class="float">
+  <section id="sheet" aria-live="polite">
+    <button id="grip" type="button" aria-expanded="false" aria-label="Show details" hidden><i></i></button>
+    <div id="sheet-body"></div>
+  </section>
+</div>
+
+<script src="vendor/leaflet.js"></script>
+<script src="vendor/protomaps-leaflet.js"></script>
+<script src="version.js"></script>
+<script src="cities.js"></script>
+<script src="nav.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
