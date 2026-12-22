@@ -62,6 +62,7 @@ The script downloads the `pmtiles` tool from GitHub when it is not on your PATH.
 Options:
 
 - `--city copenhagen`: build only this city.
+- `--update-no2`: download the air maps again. The build normally uses the copies in `build/no2/`, because the Barcelona server refuses downloads from GitHub. When Barcelona publishes a new year, run this on your computer and commit the changed file.
 - `--bbox minLon,minLat,maxLon,maxLat`: another area, together with `--city`. The default areas are in `cities.js`. Barcelona: also L'Hospitalet, Esplugues, Sant Adrià and parts of Badalona and Cornellà. Copenhagen: also Frederiksberg, the airport, Hellerup and parts of Gentofte, Rødovre and Hvidovre. A larger area makes all files larger.
 - `--maxzoom 15`: most detailed map level. Each level up roughly doubles the map file.
 
@@ -83,7 +84,7 @@ Options:
 
 Copenhagen has cleaner air: half of its street segments are at 17 µg/m³ or less. With the Barcelona limits, almost all of its streets would be green, and the route would ignore the differences. So the same colour means a different value in each city. The Copenhagen values are also older, from before and at the start of 2020, so the air is probably cleaner now. The difference between streets matters more for the route than the exact value.
 
-- Barcelona: "Mapes d'immissió de la qualitat de l'aire de la ciutat de Barcelona", Barcelona City Council and the Barcelona Public Health Agency (ASPB), CC BY 4.0. The build uses the newest year in the catalogue (2024 in December 2026).
+- Barcelona: "Mapes d'immissió de la qualitat de l'aire de la ciutat de Barcelona", Barcelona City Council and the Barcelona Public Health Agency (ASPB), CC BY 4.0. The saved copy is the newest year in the catalogue (2024 in December 2026).
 - Copenhagen: "Copenhagen Air View", City of Copenhagen open data, Utrecht University & Google 2021, CC BY 4.0. 28 499 street sections of about 30 m with a value.
 - The Barcelona file gives a range of yearly mean NO₂ for each street section, for example 40–45 µg/m³. Tranqui uses the middle of the range.
 - Each OpenStreetMap segment takes the value of the nearest street section within 20 m that runs in the same direction (within 35°). A cycle path beside an avenue gets the value of the avenue.

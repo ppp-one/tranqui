@@ -9,6 +9,7 @@
    Options:
      --city copenhagen                    build only this city (default: all cities)
      --bbox minLon,minLat,maxLon,maxLat   area (default: see cities.js). Use it with --city
+     --update-no2                         download the air maps again and save them in build/no2 (default: use the saved copies)
      --maxzoom 15                         most detailed map zoom level
      --from DIR                           no downloads: read area.osm.pbf (or streets.json and places.json in Overpass JSON),
                                           no2.csv and map.pmtiles from DIR. Use it with --city
@@ -16,6 +17,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import zlib from 'node:zlib';
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
@@ -179,6 +181,23 @@ async function no2Barcelona() {
   return { lines, year, source };
 }
 
+// The air maps are saved in the repository: they change once a year at most, and the Barcelona server refuses downloads from GitHub (HTTP 403).
+// File: { year, source, saved, lines: [[value, lat, lon, lat, lon, ...], ...] }, coordinates in whole micro-degrees.
+async function airMap(city) {
+  if (FROM) return SOURCES[city].no2();
+  const file = path.join(HERE, 'no2', city + '.json.gz');
+  if (process.argv.includes('--update-no2') || !fs.existsSync(file)) {
+    const { lines, year, source } = await SOURCES[city].no2();
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, zlib.gzipSync(JSON.stringify({ year, source, saved: new Date().toISOString().slice(0, 10),
+      lines: lines.map(l => [l.v, ...l.pts.flat().map(x => Math.round(x * 1e6))]) }), { level: 9 }));
+    log('NO2 map: saved', path.relative(ROOT, file), MB(fs.statSync(file).size));
+  }
+  const { year, source, saved, lines } = JSON.parse(zlib.gunzipSync(fs.readFileSync(file)));
+  log(`NO2 map: ${lines.length} street sections, ${year}, copy from ${saved}`);
+  return { year, source, lines: lines.map(([v, ...c]) => ({ v, pts: Array.from({ length: c.length / 2 }, (_, i) => [c[2 * i] / 1e6, c[2 * i + 1] / 1e6]) })) };
+}
+
 // Finds the nearest of `lines` ({ v, pts }) that runs the same way as a segment a-b (within 35°), at most maxD metres (up to 40) from its middle.
 // Returns a function (a, b, maxD) -> v, or undefined.
 function parallel(lines, bbox) {
@@ -329,7 +348,7 @@ async function buildCity(city) {
   const { streets: streetsJson, places: placesJson } = await osm(src, bbox), osmDate = (streetsJson.osm3s || {}).timestamp_osm_base || new Date().toISOString();
   const part = T.parts(streetsJson, () => 'all').get('all');
   log(`Streets: ${part.ways.length} ways, ${part.nodes.length / 3} nodes, ${part.sig.length / 2} traffic-light nodes`);
-  const no2 = await src.no2();
+  const no2 = await airMap(city);
   matchNO2(part, no2.lines, bbox);
   const index = places(part, placesJson, src.names);
   nameCyclePaths(part, bbox);                // after the search index: search needs only the real streets
